@@ -15,7 +15,7 @@ for y, ligne in enumerate(grille):
                 player_x = x
                 player_y = y
 
-print(player_x, player_x)
+print(player_x, player_y)
 
 #J'affiche la grille dans le terminal#
 print(grille)
@@ -29,11 +29,11 @@ pyxel.init(256, 256, title="Pyxel Push")
 pyxel.colors[8] = 0xFF0000
 pyxel.colors[11] = 0x00FF00
 
-# Je gère le déplacement du joueur
+#Je gère le déplacement du joueur#
 def update():
     global player_x, player_y
 
-    # Je conserve la position actuelle par défaut
+    #Je conserve la position actuelle par défaut#
     new_x = player_x
     new_y = player_y
 
@@ -60,20 +60,71 @@ def update():
     else:
         return
 
-    # Je récupère le contenu de la case de destination
+    #Je récupère le contenu de la case de destination#
     case_destination = grille[new_y][new_x]
     print(repr(case_destination))
 
-    # Je vérifie si la case de destination est libre
-    if case_destination == " ":
+    #Je vérifie si la case de destination est libre#
+    if case_destination == " " or case_destination == ".":
         print("Déplacement autorisé")
-        grille[player_y][player_x] = " "
-        grille[new_y][new_x] = "@"
 
-        # Je mets à jour les coordonnées du joueur
+        #Je vérifie si le joueur quitte une cible
+        if grille[player_y][player_x] == "+":
+           grille[player_y][player_x] = "."
+        else:
+            grille[player_y][player_x] = " "
+
+        #Je vérifie si le joueur arrive sur une cible#
+        if case_destination == ".":
+            grille[new_y][new_x] = "+"
+        else:
+            grille[new_y][new_x] = "@"
+
+        #Je mets à jour les coordonnées du joueur#
         player_x = new_x
         player_y = new_y
         print(grille)
+
+    #Je vérifie si une caisse est devant le joueur# 
+    elif case_destination == "$":
+        print("Une caisse est devant le joueur")
+
+        #Je calcule la direction du déplacement#
+        dx = new_x - player_x
+        dy = new_y - player_y
+        print(dx, dy)
+        caisse_x = new_x + dx
+        caisse_y = new_y + dy
+        print(caisse_x, caisse_y)
+
+        #Je récupère le contenu de la case derrière la caisse#
+        case_derriere = grille[caisse_y][caisse_x]
+        print(repr(case_derriere))
+
+        #Je vérifie si la case derrière la caisse est libre#
+        if case_derriere == " " or case_derriere == ".":
+            print("Poussée autorisée")
+
+            #Je vérifie si la caisse arrive sur une cible#
+            if case_derriere == ".":
+                grille[caisse_y][caisse_x] = "*"
+            else:
+                grille[caisse_y][caisse_x] = "$"
+
+            #Je libère l'ancienne position du joueur#
+            if grille[player_y][player_x] == "+":
+                grille[player_y][player_x] = "."
+            else:
+                grille[player_y][player_x] = " " 
+
+            #Je déplace le joueur à l'ancienne position de la caisse#
+            grille[new_y][new_x] = "@"
+
+            #Je mets à jour les coordonnées du joueur#
+            player_x = new_x
+            player_y = new_y       
+
+            print(grille)    
 
 
 #Je gère l'affichage du jeu# 
