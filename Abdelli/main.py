@@ -1,8 +1,10 @@
 #J'importe la bibliothèque Pyxel#
 import pyxel
 
+niveau_actuel = 1
+
 #Je lis mon fichier niveau1#
-with open("niveau1.txt", "r") as fichier:
+with open(f"niveau{niveau_actuel}.txt", "r") as fichier:
     contenu = fichier.read()
 
 #Je transforme chaque ligne de la liste en grille# 
@@ -25,6 +27,9 @@ TILE_SIZE = 16
 #J'initialise le compteur de déplacements#
 moves = 0
 
+#J'initialise l'état de victoire#
+victoire = False
+
 #Je crée la fenêtre pyxel#
 pyxel.init(256, 256, title="Pyxel Push")
 
@@ -34,7 +39,7 @@ pyxel.colors[11] = 0x00FF00
 
 #Je gère le déplacement du joueur#
 def update():
-    global player_x, player_y, moves, grille
+    global player_x, player_y, moves, grille, victoire
 
     #Je détecte la touche R#
     if pyxel.btnp(pyxel.KEY_R):
@@ -45,7 +50,21 @@ def update():
 
         #Je remets le compteur à zéro#
         moves = 0
+
+        #Je mets en place l'état de victoire#
+        victoire = False
+
+        #Je recherche la position initiale du joueur#
+        for y, ligne in enumerate(grille):
+            for x, caractere in enumerate(ligne):
+                if caractere == "@" or caractere == "+":
+                    player_x = x
+                    player_y = y
         return    
+
+    #Je bloque les déplacements après la victoire#
+    if victoire == True:
+        return
 
     #Je conserve la position actuelle par défaut#
     new_x = player_x
@@ -81,6 +100,10 @@ def update():
     #Je vérifie si la case de destination est libre#
     if case_destination == " " or case_destination == ".":
         print("Déplacement autorisé")
+
+        #J'ajoute un déplacement au compteur#
+        moves += 1
+        print(moves)
 
         #Je vérifie si le joueur quitte une cible
         if grille[player_y][player_x] == "+":
@@ -145,7 +168,17 @@ def update():
             moves += 1
             print(moves)
 
-            print(grille)    
+            print(grille)
+
+    #Je vérifie si le joueur a gagné#
+    victoire = True
+
+    for ligne in grille:
+        for caractere in ligne:
+            if caractere == "." or caractere == "+":
+                victoire = False
+
+    print(victoire) 
 
 #Je gère l'affichage du jeu
 def draw():
@@ -170,6 +203,10 @@ def draw():
 
     #J'affiche le nombre de déplacements#
     pyxel.text(5, 90, f"Deplacements : {moves}", pyxel.COLOR_WHITE)
+
+    #J'affiche le message de victoire#
+    if victoire == True:
+        pyxel.text(5, 105, "Niveau termine !", pyxel.COLOR_YELLOW)
 
 
 #Je lance la boucle du jeu#
