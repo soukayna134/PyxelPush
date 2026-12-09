@@ -22,6 +22,9 @@ print(grille)
 
 TILE_SIZE = 16
 
+#J'initialise le compteur de déplacements#
+moves = 0
+
 #Je crée la fenêtre pyxel#
 pyxel.init(256, 256, title="Pyxel Push")
 
@@ -31,7 +34,18 @@ pyxel.colors[11] = 0x00FF00
 
 #Je gère le déplacement du joueur#
 def update():
-    global player_x, player_y
+    global player_x, player_y, moves, grille
+
+    #Je détecte la touche R#
+    if pyxel.btnp(pyxel.KEY_R):
+        print("Reinitialisation du niveau")
+
+        #Je restaure la grille initiale#
+        grille = [list(ligne) for ligne in contenu.splitlines()]
+
+        #Je remets le compteur à zéro#
+        moves = 0
+        return    
 
     #Je conserve la position actuelle par défaut#
     new_x = player_x
@@ -86,7 +100,7 @@ def update():
         print(grille)
 
     #Je vérifie si une caisse est devant le joueur# 
-    elif case_destination == "$":
+    elif case_destination == "$" or case_destination == "*":
         print("Une caisse est devant le joueur")
 
         #Je calcule la direction du déplacement#
@@ -117,39 +131,45 @@ def update():
             else:
                 grille[player_y][player_x] = " " 
 
-            #Je déplace le joueur à l'ancienne position de la caisse#
-            grille[new_y][new_x] = "@"
+            # Je vérifie si la caisse était sur une cible
+            if case_destination == "*":
+                grille[new_y][new_x] = "+"
+            else:
+                grille[new_y][new_x] = "@"
 
             #Je mets à jour les coordonnées du joueur#
             player_x = new_x
             player_y = new_y       
 
+            #J'ajoute un déplacement au compteur#
+            moves += 1
+            print(moves)
+
             print(grille)    
 
-
-#Je gère l'affichage du jeu# 
+#Je gère l'affichage du jeu
 def draw():
-  pyxel.cls(0)
+    pyxel.cls(0)
 
-  for y, ligne in enumerate(grille):
+    for y, ligne in enumerate(grille):
         for x, caractere in enumerate(ligne):
             if caractere == "#":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 8)
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_RED)
             elif caractere == " ":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 1)
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_NAVY)
             elif caractere == ".":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 10)
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_YELLOW)
             elif caractere == "$":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 9)
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_ORANGE)
             elif caractere == "@":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 11)
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_LIME)
             elif caractere == "*":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 3)
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_GREEN)
             elif caractere == "+":
-                pyxel.rect(x=x * TILE_SIZE, y=y * TILE_SIZE, w= TILE_SIZE, h= TILE_SIZE, col= 12)            
+                pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_CYAN)
 
-
-
+    #J'affiche le nombre de déplacements#
+    pyxel.text(5, 90, f"Deplacements : {moves}", pyxel.COLOR_WHITE)
 
 
 #Je lance la boucle du jeu#
