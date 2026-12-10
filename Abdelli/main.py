@@ -3,9 +3,16 @@ import pyxel
 
 niveau_actuel = 1
 
-#Je lis mon fichier niveau1#
-with open(f"niveau{niveau_actuel}.txt", "r") as fichier:
-    contenu = fichier.read()
+nombre_niveaux = 3
+
+#Je crée une fonction pour charger un niveau#
+def charger_niveau():
+    with open(f"niveau{niveau_actuel}.txt", "r") as fichier:
+        contenu = fichier.read()
+    return contenu
+
+#Je charge le niveau actuel#
+contenu = charger_niveau()
 
 #Je transforme chaque ligne de la liste en grille# 
 grille = [list(ligne) for ligne in contenu.splitlines()]
@@ -39,7 +46,7 @@ pyxel.colors[11] = 0x00FF00
 
 #Je gère le déplacement du joueur#
 def update():
-    global player_x, player_y, moves, grille, victoire
+    global player_x, player_y, moves, grille, victoire, niveau_actuel, contenu
 
     #Je détecte la touche R#
     if pyxel.btnp(pyxel.KEY_R):
@@ -64,6 +71,31 @@ def update():
 
     #Je bloque les déplacements après la victoire#
     if victoire == True:
+        if pyxel.btnp(pyxel.KEY_RETURN):
+            print("Passage au niveau suivant")
+
+            if niveau_actuel < nombre_niveaux:
+                niveau_actuel += 1
+                print(niveau_actuel)
+
+                #Je charge le nouveau niveau#
+                contenu = charger_niveau()
+
+                #Je crée la nouvelle grille#
+                grille = [list(ligne) for ligne in contenu.splitlines()]
+
+                #Je remets le compteur à zéro#
+                moves = 0
+
+                #Je réinitialise la victoire#
+                victoire = False
+
+                #Je recherche la nouvelle position du joueur#
+                for y, ligne in enumerate(grille):
+                    for x, caractere in enumerate(ligne):
+                        if caractere == "@" or caractere == "+":
+                            player_x = x
+                            player_y = y
         return
 
     #Je conserve la position actuelle par défaut#
@@ -202,11 +234,11 @@ def draw():
                 pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_CYAN)
 
     #J'affiche le nombre de déplacements#
-    pyxel.text(5, 90, f"Deplacements : {moves}", pyxel.COLOR_WHITE)
+    pyxel.text(5, 110, f"Deplacements : {moves}", pyxel.COLOR_WHITE)
 
     #J'affiche le message de victoire#
     if victoire == True:
-        pyxel.text(5, 105, "Niveau termine !", pyxel.COLOR_YELLOW)
+        pyxel.text(5, 125, "Niveau termine !", pyxel.COLOR_YELLOW)
 
 
 #Je lance la boucle du jeu#
