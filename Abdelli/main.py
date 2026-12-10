@@ -24,10 +24,7 @@ for y, ligne in enumerate(grille):
                 player_x = x
                 player_y = y
 
-print(player_x, player_y)
 
-#J'affiche la grille dans le terminal#
-print(grille)
 
 TILE_SIZE = 16
 
@@ -50,7 +47,6 @@ def update():
 
     #Je détecte la touche R#
     if pyxel.btnp(pyxel.KEY_R):
-        print("Reinitialisation du niveau")
 
         #Je restaure la grille initiale#
         grille = [list(ligne) for ligne in contenu.splitlines()]
@@ -72,11 +68,9 @@ def update():
     #Je bloque les déplacements après la victoire#
     if victoire == True:
         if pyxel.btnp(pyxel.KEY_RETURN):
-            print("Passage au niveau suivant")
 
             if niveau_actuel < nombre_niveaux:
                 niveau_actuel += 1
-                print(niveau_actuel)
 
                 #Je charge le nouveau niveau#
                 contenu = charger_niveau()
@@ -105,37 +99,30 @@ def update():
     if pyxel.btnp(pyxel.KEY_UP):
         new_x = player_x
         new_y = player_y - 1
-        print(new_x, new_y)
 
     elif pyxel.btnp(pyxel.KEY_DOWN):
         new_x = player_x
         new_y = player_y + 1
-        print(new_x, new_y)
 
     elif pyxel.btnp(pyxel.KEY_LEFT):
         new_x = player_x - 1
         new_y = player_y
-        print(new_x, new_y)
 
     elif pyxel.btnp(pyxel.KEY_RIGHT):
         new_x = player_x + 1
         new_y = player_y
-        print(new_x, new_y)
 
     else:
         return
 
     #Je récupère le contenu de la case de destination#
     case_destination = grille[new_y][new_x]
-    print(repr(case_destination))
 
     #Je vérifie si la case de destination est libre#
     if case_destination == " " or case_destination == ".":
-        print("Déplacement autorisé")
 
         #J'ajoute un déplacement au compteur#
         moves += 1
-        print(moves)
 
         #Je vérifie si le joueur quitte une cible
         if grille[player_y][player_x] == "+":
@@ -152,27 +139,22 @@ def update():
         #Je mets à jour les coordonnées du joueur#
         player_x = new_x
         player_y = new_y
-        print(grille)
 
     #Je vérifie si une caisse est devant le joueur# 
     elif case_destination == "$" or case_destination == "*":
-        print("Une caisse est devant le joueur")
 
         #Je calcule la direction du déplacement#
         dx = new_x - player_x
         dy = new_y - player_y
-        print(dx, dy)
+
         caisse_x = new_x + dx
         caisse_y = new_y + dy
-        print(caisse_x, caisse_y)
 
         #Je récupère le contenu de la case derrière la caisse#
         case_derriere = grille[caisse_y][caisse_x]
-        print(repr(case_derriere))
 
         #Je vérifie si la case derrière la caisse est libre#
         if case_derriere == " " or case_derriere == ".":
-            print("Poussée autorisée")
 
             #Je vérifie si la caisse arrive sur une cible#
             if case_derriere == ".":
@@ -198,9 +180,6 @@ def update():
 
             #J'ajoute un déplacement au compteur#
             moves += 1
-            print(moves)
-
-            print(grille)
 
     #Je vérifie si le joueur a gagné#
     victoire = True
@@ -209,8 +188,7 @@ def update():
         for caractere in ligne:
             if caractere == "." or caractere == "+":
                 victoire = False
-
-    print(victoire) 
+ 
 
 #Je gère l'affichage du jeu
 def draw():
@@ -233,13 +211,25 @@ def draw():
             elif caractere == "+":
                 pyxel.rect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, pyxel.COLOR_CYAN)
 
+    #J'affiche le niveau actuel#
+    pyxel.text(5, 130, f"Niveau : {niveau_actuel}", pyxel.COLOR_WHITE)            
+
     #J'affiche le nombre de déplacements#
-    pyxel.text(5, 110, f"Deplacements : {moves}", pyxel.COLOR_WHITE)
+    pyxel.text(5, 140, f"Deplacements : {moves}", pyxel.COLOR_WHITE)
+
+    #J'affiche les commandes du jeu#
+    pyxel.text(5, 180, "Fleches : se deplacer", pyxel.COLOR_WHITE)
+    pyxel.text(5, 190, "R : recommencer", pyxel.COLOR_WHITE)
+    pyxel.text(5, 200, "Entree : niveau suivant", pyxel.COLOR_WHITE)
+    pyxel.text(5, 210, "ESC : quitter", pyxel.COLOR_WHITE)
 
     #J'affiche le message de victoire#
     if victoire == True:
-        pyxel.text(5, 125, "Niveau termine !", pyxel.COLOR_YELLOW)
-
+        if niveau_actuel == nombre_niveaux:
+            pyxel.text(5, 155, "Bravo ! Jeu termine !", pyxel.COLOR_YELLOW)
+        else:
+            pyxel.text(5, 155, "Niveau termine !", pyxel.COLOR_YELLOW)
+            pyxel.text(5, 165, "Appuyez sur Entree", pyxel.COLOR_WHITE)
 
 #Je lance la boucle du jeu#
 pyxel.run(update, draw)
